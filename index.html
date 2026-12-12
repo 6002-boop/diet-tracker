@@ -566,10 +566,13 @@
       renderAll();
     }
 
-    function getNextDateStr(dateStr) {
-      const d = new Date(dateStr + 'T00:00:00');
-      d.setDate(d.getDate() + 1);
-      return d.toISOString().slice(0, 10);
+ function getNextDateStr(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const next = new Date(y, m - 1, d + 1);
+      const yy = next.getFullYear();
+      const mm = String(next.getMonth() + 1).padStart(2, '0');
+      const dd = String(next.getDate()).padStart(2, '0');
+      return `${yy}-${mm}-${dd}`;
     }
 
     function addNewDate() {
