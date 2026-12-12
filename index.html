@@ -24,7 +24,6 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <!-- 存檔狀態燈與立即儲存按鈕 -->
         <span id="saveStatusBadge" class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">
           <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
           <span id="saveStatusText">已自動儲存</span>
@@ -35,10 +34,10 @@
         <button onclick="openGoalModal()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition cursor-pointer">
           ⚙️ 目標設定
         </button>
-        <button onclick="exportBackup()" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-white hover:bg-slate-50 text-slate-600 border border-slate-300 transition cursor-pointer" title="下載 JSON 備份">
+        <button onclick="exportBackup()" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-white hover:bg-slate-50 text-slate-600 border border-slate-300 transition cursor-pointer">
           匯出備份
         </button>
-        <label class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-white hover:bg-slate-50 text-slate-600 border border-slate-300 transition cursor-pointer" title="匯入 JSON 備份">
+        <label class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-white hover:bg-slate-50 text-slate-600 border border-slate-300 transition cursor-pointer">
           匯入
           <input type="file" accept=".json" onchange="importBackup(event)" class="hidden" />
         </label>
@@ -49,10 +48,14 @@
     <div class="bg-slate-50/80 border-t border-slate-100">
       <div class="max-w-6xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
         <div id="dateTabs" class="flex items-center gap-1.5 overflow-x-auto scrollbar-hide"></div>
-        <div class="flex items-center gap-2">
-          <button onclick="addNewDate()" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition cursor-pointer">
-            + 新增日期
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="addNewDate()" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+            + 下一天
           </button>
+          <label class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 cursor-pointer">
+            <span>📅 指定日期</span>
+            <input type="date" onchange="jumpOrCreateDate(this.value); this.value='';" class="w-4 opacity-0 absolute cursor-pointer" />
+          </label>
           <button id="dayTypeToggle" onclick="toggleDayType()" class="px-3 py-1 text-xs font-bold rounded-lg transition cursor-pointer shadow-sm"></button>
         </div>
       </div>
@@ -68,7 +71,10 @@
           <span class="px-2 py-0.5 text-xs font-bold rounded-md bg-emerald-600 text-white">跨日營養分析</span>
           <h2 class="font-bold text-slate-900 text-sm sm:text-base">今日重點摘要與動態建議</h2>
         </div>
-        <span id="prevDayTag" class="text-xs text-slate-500"></span>
+        <div class="flex items-center gap-2">
+          <span id="prevDayTag" class="text-xs text-slate-500"></span>
+          <button onclick="deleteCurrentDate()" class="text-xs text-slate-400 hover:text-rose-600 underline cursor-pointer">刪除此日</button>
+        </div>
       </div>
       <p id="summaryHeadline" class="text-sm text-slate-800 font-medium leading-relaxed bg-white/80 p-3 rounded-xl border border-emerald-100 mb-3"></p>
       <ul id="dynamicAdviceList" class="space-y-1.5 text-xs sm:text-sm text-slate-700"></ul>
@@ -77,12 +83,11 @@
     <!-- 巨量營養素與深綠色葉菜進度條 -->
     <section class="grid grid-cols-2 sm:grid-cols-5 gap-3" id="macroCards"></section>
 
-    <!-- 主內容區：左側三餐紀錄 ＋ 右側常吃食材庫與試算 -->
+    <!-- 主內容區 -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
 
-      <!-- 左側：三餐與點心紀錄 (佔 2 欄) -->
+      <!-- 左側：三餐與點心紀錄 -->
       <div class="lg:col-span-2 space-y-4">
-        <!-- 訓練備註欄 -->
         <div class="bg-white border border-slate-200 rounded-xl p-3 flex items-center gap-2 shadow-sm">
           <span class="text-xs font-bold text-slate-500 whitespace-nowrap">📝 當日運動/備註：</span>
           <input id="dayNoteInput" type="text" onchange="updateDayNote(this.value)" placeholder="輸入訓練內容或身體狀態..." class="w-full text-xs sm:text-sm text-slate-800 bg-transparent focus:outline-none" />
@@ -91,10 +96,8 @@
         <div id="mealsContainer" class="space-y-4"></div>
       </div>
 
-      <!-- 右側：常吃食材庫 ＋ 自由組合試算問答 (佔 1 欄) -->
+      <!-- 右側：常吃食材庫 ＋ 試算 -->
       <div class="space-y-4">
-
-        <!-- 常吃食材庫快速加入 -->
         <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
           <div class="flex items-center justify-between mb-3">
             <h3 class="font-bold text-slate-900 text-sm">⚡ 常吃食材一鍵加入</h3>
@@ -107,7 +110,6 @@
           </div>
           <div id="foodLibraryList" class="space-y-1.5 max-h-72 overflow-y-auto pr-1"></div>
 
-          <!-- 手動新增自訂食物 -->
           <div class="mt-3 pt-3 border-t border-slate-100">
             <p class="text-xs font-bold text-slate-600 mb-2">+ 手動新增食物</p>
             <div class="grid grid-cols-2 gap-1.5 text-xs">
@@ -128,21 +130,19 @@
           </div>
         </div>
 
-        <!-- 下一餐搭配試算助手 -->
         <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
           <h3 class="font-bold text-slate-900 text-sm mb-1">💬 下一餐搭配即時試算</h3>
           <p class="text-xs text-slate-500 mb-2.5">輸入想吃的食物組合，自動結合今日剩餘額度評估：</p>
           <div class="flex gap-1.5 mb-3">
-            <input id="coachQueryInput" type="text" onkeydown="if(event.key==='Enter') askCoach()" placeholder="例：燙青江菜＋無糖豆漿＋水煮蛋" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 focus:outline-none focus:border-emerald-500" />
+            <input id="coachQueryInput" type="text" onkeydown="if(event.key==='Enter') askCoach()" placeholder="例：雞胸肉＋金針菇＋水煮蛋＋豆腐" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 focus:outline-none focus:border-emerald-500" />
             <button onclick="askCoach()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg whitespace-nowrap cursor-pointer">
               試算
             </button>
           </div>
           <div id="coachReplyBox" class="text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-xl p-3 leading-relaxed">
-            點選上方「試算」或輸入晚餐想法（例如：<span class="font-semibold text-emerald-700">青江菜＋無糖豆漿＋水煮蛋</span>），系統會立即計算加入後的總熱量與蛋白質達標率。
+            點選上方「試算」或輸入餐點想法（例如：<span class="font-semibold text-emerald-700">雞胸肉＋金針菇＋水煮蛋＋豆腐</span>），系統會立即計算加入後的總熱量與蛋白質達標率。
           </div>
         </div>
-
       </div>
     </div>
   </main>
@@ -204,17 +204,18 @@
         { name: '無糖濃豆漿 (375ml)', cal: 158, pro: 14.3, carb: 8.6, fat: 7.5, green: 0 },
         { name: '義美鹹酥黑豆 (1包 25g)', cal: 102, pro: 10.1, carb: 9.8, fat: 4.0, green: 0 },
         { name: '馬可先生海苔米香 (20g)', cal: 91.6, pro: 1.3, carb: 19.0, fat: 1.5, green: 0 },
+        { name: '無糖優格 (100g)＋冷凍藍莓 (50g)', cal: 98, pro: 5.3, carb: 11.5, fat: 3.0, green: 0 },
         { name: '無糖優格 (150g)', cal: 105, pro: 7.5, carb: 8.0, fat: 4.5, green: 0 },
         { name: '奇異果 (1顆)', cal: 50, pro: 0.8, carb: 11.0, fat: 0.4, green: 0 },
         { name: '芭樂 (半顆 160g)', cal: 55, pro: 1.0, carb: 12.0, fat: 0.2, green: 0 },
+        { name: '香蕉 (1根中型)', cal: 90, pro: 1.0, carb: 23.0, fat: 0.3, green: 0 },
         { name: '清蒸鮭魚 (110g 瀝油)', cal: 205, pro: 22.5, carb: 0, fat: 12.0, green: 0 },
+        { name: '水煮雞胸肉 (120g)', cal: 125, pro: 24.0, carb: 1.5, fat: 2.5, green: 0 },
+        { name: '油漬鮪魚罐頭 (1罐熱水去油)', cal: 150, pro: 24.0, carb: 0, fat: 5.0, green: 0 },
         { name: '板豆腐 (半塊 110g)', cal: 100, pro: 10.0, carb: 2.0, fat: 5.5, green: 0 },
         { name: '水煮蛋 (1顆)', cal: 72, pro: 6.5, carb: 0.6, fat: 5.0, green: 0 },
-        { name: '超商水煮雞胸肉 (1份)', cal: 125, pro: 24.0, carb: 1.5, fat: 2.5, green: 0 },
-        { name: '高麗菜＋玉米筍 (1.5份)', cal: 52, pro: 2.5, carb: 9.0, fat: 0.5, green: 0 },
-        { name: '現燙青江菜 (1.5份)', cal: 28, pro: 2.0, carb: 4.0, fat: 0.3, green: 1.5 },
-        { name: '現燙地瓜葉 (1份)', cal: 25, pro: 2.2, carb: 4.2, fat: 0.3, green: 1.0 },
-        { name: '現燙菠菜 (1.5份)', cal: 30, pro: 2.8, carb: 4.5, fat: 0.4, green: 1.5 },
+        { name: '金針菇 (1把 100g)', cal: 24, pro: 2.2, carb: 4.5, fat: 0.3, green: 0 },
+        { name: '現燙深綠葉菜 (1.5份)', cal: 30, pro: 2.5, carb: 4.5, fat: 0.5, green: 1.5 },
         { name: '糙米飯 (1/2碗)', cal: 155, pro: 3.0, carb: 33.0, fat: 1.0, green: 0 }
       ],
       days: {
@@ -264,8 +265,8 @@
           }
         },
         '2026-12-11': {
-          type: 'rest',
-          note: '今日紀錄：午餐無糙米，晚餐待補青江菜與低脂蛋白',
+          type: 'workout',
+          note: '跑步機有氧 40分鐘（3.35公里，坡度 6-8）',
           meals: {
             breakfast: [
               { name: '奇異果 (1顆)', cal: 50, pro: 0.8, carb: 11.0, fat: 0.4, green: 0 },
@@ -279,8 +280,13 @@
               { name: '高麗菜＋玉米筍 (1.5份)', cal: 52, pro: 2.5, carb: 9.0, fat: 0.5, green: 0 },
               { name: '芭樂 (半顆)＋無糖紅茶', cal: 55, pro: 1.0, carb: 12.0, fat: 0.2, green: 0 }
             ],
-            dinner: [],
-            snack: []
+            dinner: [
+              { name: '小碗火雞肉飯（無醃蘿蔔）', cal: 345, pro: 22.5, carb: 38.0, fat: 10.0, green: 0 },
+              { name: '大陸妹燙青菜（無醬 1.5份）', cal: 30, pro: 2.5, carb: 4.5, fat: 0.5, green: 1.5 }
+            ],
+            snack: [
+              { name: '無糖濃豆漿 (375ml)', cal: 158, pro: 14.3, carb: 8.6, fat: 7.5, green: 0 }
+            ]
           }
         }
       }
@@ -291,7 +297,10 @@
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.days && Object.keys(parsed.days).length > 0) return parsed;
+        }
       } catch (e) {}
       return JSON.parse(JSON.stringify(DEFAULT_DATA));
     }
@@ -308,6 +317,58 @@
       const badge = document.getElementById('saveStatusBadge');
       badge.classList.add('ring-2', 'ring-emerald-400');
       setTimeout(() => badge.classList.remove('ring-2', 'ring-emerald-400'), 700);
+    }
+
+    // 修復時區 Bug：使用本地年/月/日計算下一天
+    function getNextDateStr(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const next = new Date(y, m - 1, d + 1);
+      const yy = next.getFullYear();
+      const mm = String(next.getMonth() + 1).padStart(2, '0');
+      const dd = String(next.getDate()).padStart(2, '0');
+      return `${yy}-${mm}-${dd}`;
+    }
+
+    function addNewDate() {
+      const keys = Object.keys(appState.days).sort();
+      const baseKey = keys.length > 0 ? keys[keys.length - 1] : '2026-12-11';
+      const nextKey = getNextDateStr(baseKey);
+      if (!appState.days[nextKey]) {
+        appState.days[nextKey] = {
+          type: 'rest',
+          note: '',
+          meals: { breakfast: [], lunch: [], dinner: [], snack: [] }
+        };
+      }
+      appState.selectedDate = nextKey;
+      saveState(true);
+      renderAll();
+    }
+
+    function jumpOrCreateDate(dateVal) {
+      if (!dateVal) return;
+      if (!appState.days[dateVal]) {
+        appState.days[dateVal] = {
+          type: 'rest',
+          note: '',
+          meals: { breakfast: [], lunch: [], dinner: [], snack: [] }
+        };
+      }
+      appState.selectedDate = dateVal;
+      saveState(true);
+      renderAll();
+    }
+
+    function deleteCurrentDate() {
+      const keys = Object.keys(appState.days).sort();
+      if (keys.length <= 1) return alert('至少需保留一天紀錄！');
+      const cur = appState.selectedDate;
+      if (!confirm(`確定要刪除 ${cur} 的紀錄嗎？`)) return;
+      delete appState.days[cur];
+      const remain = Object.keys(appState.days).sort();
+      appState.selectedDate = remain[remain.length - 1];
+      saveState(true);
+      renderAll();
     }
 
     function getDayTotals(dateKey) {
@@ -360,7 +421,7 @@
           advice.push(`• 【承接昨日油脂微調】前日 (${prevKey.slice(5)}) 脂肪達 ${Math.round(prev.fat)}g（高於目標 ${prevGoal.fat}g），今日其餘餐次建議選擇水煮雞胸、水煮蛋或無糖豆漿等低脂蛋白平衡。`);
         }
         if (hadSugar) {
-          advice.push(`• 【承接昨日控糖微調】前日有攝取含糖飲品（如養樂多），今日飲料維持無糖茶或白開水，碳水集中於高纖水果與原型食材。`);
+          advice.push(`• 【承接昨日控糖微調】前日有攝取含糖飲品，今日飲料維持無糖茶或白開水，碳水集中於低 GI 水果與原型食材。`);
         }
         if (prev.green < prevGoal.green) {
           advice.push(`• 【補足昨日深綠葉菜】前日深綠色葉菜僅 ${prev.green} 份（未達 ${prevGoal.green} 份），今日務必優先現燙青江菜、地瓜葉或菠菜補回鎂與鉀離子。`);
@@ -371,14 +432,14 @@
       }
 
       if (remCal > 150) {
-        advice.push(`• 【今日剩餘額度】目前尚有約 ${remCal} kcal、蛋白質 ${remPro}g 空間；${remGreen > 0 ? `深綠葉菜還差 ${remGreen} 份，` : ''}下一餐建議搭配「現燙青江菜 1.5 份＋無糖濃豆漿＋水煮蛋」即可完美達標。`);
+        advice.push(`• 【今日剩餘額度】目前尚有約 ${remCal} kcal、蛋白質 ${remPro}g 空間；${remGreen > 0 ? `深綠葉菜還差 ${remGreen} 份，` : ''}可從右側常吃食材庫搭配高蛋白低脂食材。`);
       } else if (remCal >= -80) {
         advice.push(`• 【今日熱量精準達標】目前攝取 ${Math.round(cur.cal)} kcal 已貼近目標 ${goal.cal} kcal，睡前只需補充白開水即可。`);
       } else {
-        advice.push(`• 【熱量略高提醒】今日已超出目標約 ${Math.abs(remCal)} kcal，明日可透過增加 20 分鐘坡度快走或減少精緻澱粉平衡。`);
+        advice.push(`• 【熱量略高提醒】今日已超出目標約 ${Math.abs(remCal)} kcal，明日可透過增加坡度快走或減少精緻澱粉平衡。`);
       }
 
-      const headline = `今日為「${curDay.type === 'workout' ? '重訓/運動日' : '休息日'}」（目標 ${goal.cal} kcal / 蛋白質 ${goal.pro}g）：目前已攝取 ${Math.round(cur.cal)} kcal、蛋白質 ${cur.pro.toFixed(1)}g、深綠葉菜 ${cur.green} 份，剩餘約 ${remCal} kcal 與 ${remPro}g 蛋白質額度。`;
+      const headline = `今日 (${curKey.slice(5)}) 為「${curDay.type === 'workout' ? '重訓/運動日' : '休息日'}」（目標 ${goal.cal} kcal / 蛋白質 ${goal.pro}g）：目前已攝取 ${Math.round(cur.cal)} kcal、蛋白質 ${cur.pro.toFixed(1)}g、深綠葉菜 ${cur.green} 份，剩餘約 ${remCal} kcal 與 ${remPro}g 蛋白質額度。`;
 
       document.getElementById('prevDayTag').textContent = prevSummaryText;
       document.getElementById('summaryHeadline').textContent = headline;
@@ -387,32 +448,32 @@
 
     function renderAll() {
       const curKey = appState.selectedDate;
-      const curDay = appState.days[curKey];
+      if (!appState.days[curKey]) {
+        const firstKey = Object.keys(appState.days).sort()[0];
+        appState.selectedDate = firstKey;
+      }
+      const curDay = appState.days[appState.selectedDate];
       const goal = curDay.type === 'workout' ? appState.goals.workout : appState.goals.rest;
-      const totals = getDayTotals(curKey);
+      const totals = getDayTotals(appState.selectedDate);
 
-      // 1. 日期分頁
       const keys = Object.keys(appState.days).sort();
       document.getElementById('dateTabs').innerHTML = keys.map(k => {
-        const active = k === curKey;
+        const active = k === appState.selectedDate;
         const dType = appState.days[k].type === 'workout' ? '🏋️' : '🛋️';
         return `<button onclick="selectDate('${k}')" class="px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition cursor-pointer ${active ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'}">${dType} ${k.slice(5)}</button>`;
       }).join('');
 
-      // 2. 運動日/休息日切換鈕
       const toggleBtn = document.getElementById('dayTypeToggle');
       if (curDay.type === 'workout') {
-        toggleBtn.textContent = '🏋️ 重訓 / 運動日 (1450 kcal)';
+        toggleBtn.textContent = `🏋️ 重訓 / 運動日 (${appState.goals.workout.cal} kcal)`;
         toggleBtn.className = 'px-3 py-1 text-xs font-bold rounded-lg bg-amber-500 text-white hover:bg-amber-600 transition cursor-pointer shadow-sm';
       } else {
-        toggleBtn.textContent = '🛋️ 休息日 (1250 kcal)';
+        toggleBtn.textContent = `🛋️ 休息日 (${appState.goals.rest.cal} kcal)`;
         toggleBtn.className = 'px-3 py-1 text-xs font-bold rounded-lg bg-sky-600 text-white hover:bg-sky-700 transition cursor-pointer shadow-sm';
       }
 
-      // 3. 備註欄
       document.getElementById('dayNoteInput').value = curDay.note || '';
 
-      // 4. 營養進度卡片
       const metrics = [
         { label: '總熱量', val: Math.round(totals.cal), target: goal.cal, unit: 'kcal', color: 'bg-emerald-500' },
         { label: '蛋白質', val: totals.pro.toFixed(1), target: goal.pro, unit: 'g', color: 'bg-blue-500' },
@@ -436,9 +497,8 @@
         `;
       }).join('');
 
-      // 5. 三餐卡片
       const mealMeta = [
-        { key: 'breakfast', title: '🌅 早餐 Breakfast' },
+        { key: 'breakfast', title: '🌅 早餐 / 早午餐 Breakfast' },
         { key: 'lunch', title: '☀️ 午餐 Lunch' },
         { key: 'dinner', title: '🌙 晚餐 Dinner' },
         { key: 'snack', title: '🍵 點心 / 運動補給 Snack' }
@@ -447,7 +507,6 @@
         const items = curDay.meals[m.key] || [];
         const mCal = Math.round(items.reduce((s, i) => s + Number(i.cal), 0));
         const mPro = items.reduce((s, i) => s + Number(i.pro), 0).toFixed(1);
-        const isTodayEmptyDinner = curKey === '2026-12-11' && m.key === 'dinner' && items.length === 0;
 
         return `
           <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
@@ -459,16 +518,7 @@
               ${items.length > 0 ? `<button onclick="copyMealToTomorrow('${m.key}')" class="text-xs text-emerald-700 hover:text-emerald-800 font-semibold bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200 cursor-pointer">📋 複製到明日午餐</button>` : ''}
             </div>
 
-            ${isTodayEmptyDinner ? `
-              <div class="bg-emerald-50/70 border border-dashed border-emerald-300 rounded-xl p-3 text-center space-y-2">
-                <p class="text-xs text-slate-700">尚未記錄今晚晚餐，一鍵補齊今日深綠色葉菜與低脂蛋白：</p>
-                <button onclick="quickFillRecommendedDinner()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow-sm cursor-pointer">
-                  + 一鍵加入推薦晚餐（現燙青江菜 1.5份＋無糖濃豆漿＋水煮蛋）
-                </button>
-              </div>
-            ` : ''}
-
-            ${items.length === 0 && !isTodayEmptyDinner ? `<p class="text-xs text-slate-400 py-2">尚無紀錄，可從右側常吃食材庫一鍵加入</p>` : ''}
+            ${items.length === 0 ? `<p class="text-xs text-slate-400 py-2">尚無紀錄，可從右側常吃食材庫一鍵加入</p>` : ''}
 
             <ul class="divide-y divide-slate-100">
               ${items.map((item, idx) => `
@@ -487,7 +537,6 @@
         `;
       }).join('');
 
-      // 6. 常吃食材庫
       document.getElementById('foodLibraryList').innerHTML = appState.foodLibrary.map((f, idx) => `
         <button onclick="addFromLibrary(${idx})" class="w-full text-left px-2.5 py-2 rounded-xl border border-slate-100 hover:border-emerald-300 hover:bg-emerald-50/50 transition flex items-center justify-between group cursor-pointer">
           <div>
@@ -555,39 +604,6 @@
       renderAll();
     }
 
-    function quickFillRecommendedDinner() {
-      const items = [
-        { name: '現燙青江菜 (1.5份)', cal: 28, pro: 2.0, carb: 4.0, fat: 0.3, green: 1.5 },
-        { name: '無糖濃豆漿 (375ml)', cal: 158, pro: 14.3, carb: 8.6, fat: 7.5, green: 0 },
-        { name: '水煮蛋 (1顆)', cal: 72, pro: 6.5, carb: 0.6, fat: 5.0, green: 0 }
-      ];
-      appState.days[appState.selectedDate].meals.dinner.push(...items);
-      saveState();
-      renderAll();
-    }
-
- function getNextDateStr(dateStr) {
-      const [y, m, d] = dateStr.split('-').map(Number);
-      const next = new Date(y, m - 1, d + 1);
-      const yy = next.getFullYear();
-      const mm = String(next.getMonth() + 1).padStart(2, '0');
-      const dd = String(next.getDate()).padStart(2, '0');
-      return `${yy}-${mm}-${dd}`;
-    }
-
-    function addNewDate() {
-      const keys = Object.keys(appState.days).sort();
-      const nextKey = getNextDateStr(keys[keys.length - 1]);
-      appState.days[nextKey] = {
-        type: 'rest',
-        note: '',
-        meals: { breakfast: [], lunch: [], dinner: [], snack: [] }
-      };
-      appState.selectedDate = nextKey;
-      saveState();
-      renderAll();
-    }
-
     function copyMealToTomorrow(sourceMealKey) {
       const nextKey = getNextDateStr(appState.selectedDate);
       if (!appState.days[nextKey]) {
@@ -595,7 +611,8 @@
       }
       const cloned = appState.days[appState.selectedDate].meals[sourceMealKey].map(i => ({ ...i }));
       appState.days[nextKey].meals.lunch.push(...cloned);
-      saveState();
+      saveState(true);
+      renderAll();
       alert(`已將本餐 ${cloned.length} 項食材複製到 ${nextKey} 的「午餐」便當！`);
     }
 
@@ -610,8 +627,13 @@
         { k: '水煮蛋', cal: 72, pro: 6.5, green: 0 },
         { k: '蛋', cal: 72, pro: 6.5, green: 0 },
         { k: '雞胸', cal: 125, pro: 24.0, green: 0 },
+        { k: '鮪魚', cal: 150, pro: 24.0, green: 0 },
         { k: '鮭魚', cal: 205, pro: 22.5, green: 0 },
         { k: '豆腐', cal: 100, pro: 10.0, green: 0 },
+        { k: '金針菇', cal: 24, pro: 2.2, green: 0 },
+        { k: '藍莓', cal: 30, pro: 0.4, green: 0 },
+        { k: '優格', cal: 70, pro: 5.0, green: 0 },
+        { k: '香蕉', cal: 90, pro: 1.0, green: 0 },
         { k: '糙米', cal: 155, pro: 3.0, green: 0 },
         { k: '地瓜', cal: 135, pro: 1.5, green: 0 },
         { k: '芭樂', cal: 55, pro: 1.0, green: 0 }
